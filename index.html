@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriTrack Football - Mind & Game Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #05070a;
+            color: #f8fafc;
+            background-image: radial-gradient(circle at 2px 2px, #161e2b 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+
+        .font-sync { font-family: 'Syncopate', sans-serif; }
+
+        .card {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 1.25rem;
+            border: 1px solid #1e293b;
+            backdrop-filter: blur(12px);
+        }
+
+        .football-gradient {
+            background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+        }
+
+        .mood-btn.active {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.2);
+            transform: scale(1.1);
+        }
+
+        .status-badge {
+            clip-path: polygon(5% 0%, 100% 0%, 95% 100%, 0% 100%);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 10px;
+        }
+
+        .glow-green { box-shadow: 0 0 20px rgba(34, 197, 94, 0.2); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+            <div>
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="px-2 py-0.5 bg-green-500/10 text-green-500 text-[9px] font-black uppercase tracking-widest border border-green-500/20 rounded">Elite Performance System</span>
+                </div>
+                <h1 class="text-4xl font-black text-white uppercase italic font-sync tracking-tighter">PERFORMANCE<span class="text-green-500">PRO</span></h1>
+                <p id="motivational-quote" class="text-slate-500 text-xs font-bold mt-2 uppercase tracking-tight">"Mente de acero, cuerpo de atleta."</p>
+            </div>
+
+            <!-- Readiness Score (Nutrición + Mental + Social) -->
+            <div class="flex gap-4 w-full lg:w-auto">
+                <div class="card p-4 flex flex-col items-center justify-center min-w-[140px] border-b-4 border-green-500">
+                    <span class="text-[9px] font-black text-slate-500 uppercase mb-1">Readiness Score</span>
+                    <span id="readiness-pct" class="text-3xl font-black text-white font-sync">0%</span>
+                </div>
+                <div id="daily-status" class="status-badge flex-grow lg:flex-none px-12 py-5 font-black text-sm italic uppercase tracking-widest text-white bg-slate-800 transition-all duration-500 flex items-center justify-center">
+                    Cargando Perfil...
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Izquierda: Estado Mental y Social -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- Factor Mental -->
+                <section class="card p-6">
+                    <h2 class="text-[10px] font-black uppercase text-slate-400 mb-6 tracking-[0.2em] flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 bg-blue-500 rounded-full"></span> Estado Mental
+                    </h2>
+                    <div class="grid grid-cols-4 gap-3">
+                        <button onclick="setMood('focused')" id="mood-focused" class="mood-btn flex flex-col items-center p-3 rounded-xl border border-slate-800 transition-all hover:bg-slate-800">
+                            <span class="text-xl mb-1">🎯</span>
+                            <span class="text-[8px] font-black uppercase text-slate-500">Enfocado</span>
+                        </button>
+                        <button onclick="setMood('stressed')" id="mood-stressed" class="mood-btn flex flex-col items-center p-3 rounded-xl border border-slate-800 transition-all hover:bg-slate-800">
+                            <span class="text-xl mb-1">😰</span>
+                            <span class="text-[8px] font-black uppercase text-slate-500">Estrés</span>
+                        </button>
+                        <button onclick="setMood('tired')" id="mood-tired" class="mood-btn flex flex-col items-center p-3 rounded-xl border border-slate-800 transition-all hover:bg-slate-800">
+                            <span class="text-xl mb-1">😴</span>
+                            <span class="text-[8px] font-black uppercase text-slate-500">Cansado</span>
+                        </button>
+                        <button onclick="setMood('happy')" id="mood-happy" class="mood-btn flex flex-col items-center p-3 rounded-xl border border-slate-800 transition-all hover:bg-slate-800">
+                            <span class="text-xl mb-1">🔥</span>
+                            <span class="text-[8px] font-black uppercase text-slate-500">Motivado</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Factor Social / Equipo -->
+                <section class="card p-6">
+                    <h2 class="text-[10px] font-black uppercase text-slate-400 mb-6 tracking-[0.2em] flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 bg-purple-500 rounded-full"></span> Entorno Social
+                    </h2>
+                    <div class="space-y-3">
+                        <select id="social-context" onchange="updateSocial()" class="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl outline-none font-black text-[10px] uppercase tracking-widest text-slate-400">
+                            <option value="solo">Entrenamiento Individual (Solo)</option>
+                            <option value="team">Entrenamiento de Equipo (Club)</option>
+                            <option value="friends">Fútbol con Amigos (Social)</option>
+                            <option value="family">Apoyo Familiar / Descanso</option>
+                        </select>
+                        <div class="p-3 bg-slate-900/50 rounded-lg border border-slate-800">
+                            <p id="social-tip" class="text-[10px] leading-relaxed text-slate-500 italic font-medium">"El entrenamiento en equipo mejora la toma de decisiones bajo presión."</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Entrenamiento Físico -->
+                <section class="card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Carga de Juego</h2>
+                        <span id="training-display" class="text-[10px] font-black text-green-500">0 MIN</span>
+                    </div>
+                    <input type="range" id="training-slider" min="0" max="150" step="15" value="0" 
+                           class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-green-500"
+                           oninput="updateTrainingLoad()">
+                    <div class="flex justify-between mt-3 text-[7px] font-black text-slate-600 uppercase italic">
+                        <span>Recuperación</span>
+                        <span>Media Carga</span>
+                        <span>Partido + Alargue</span>
+                    </div>
+                </section>
+
+                <!-- Hidratación -->
+                <section class="card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Hidratación</h2>
+                        <span id="water-count" class="text-lg font-black text-blue-400">0.0L</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="addWater(0.25)" class="bg-slate-900 hover:bg-blue-600/10 py-3 rounded-xl border border-slate-800 text-[9px] font-black uppercase transition-all">🥛 250ml</button>
+                        <button onclick="addWater(0.5)" class="bg-slate-900 hover:bg-blue-600/10 py-3 rounded-xl border border-slate-800 text-[9px] font-black uppercase transition-all">💧 500ml</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Centro/Derecha: Nutrición e Historial -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Tracker de Nutrición -->
+                    <section class="card p-6 space-y-6">
+                        <div class="flex justify-between items-end">
+                            <h2 class="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Carga de Nutrientes</h2>
+                            <p class="text-[10px] font-black text-white italic"><span id="current-kcal">0</span> / <span id="goal-kcal">3200</span> Kcal</p>
+                        </div>
+                        <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                            <div id="kcal-bar" class="football-gradient h-full transition-all duration-700 glow-green" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-[9px] font-black uppercase text-slate-500">
+                                    <span>Músculo</span>
+                                    <span id="prot-text" class="text-white">0/150g</span>
+                                </div>
+                                <div class="w-full bg-slate-900 h-1.5 rounded-full"><div id="prot-bar" class="bg-blue-500 h-full transition-all" style="width: 0%"></div></div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-[9px] font-black uppercase text-slate-500">
+                                    <span>Energía</span>
+                                    <span id="carb-text" class="text-white">0/450g</span>
+                                </div>
+                                <div class="w-full bg-slate-900 h-1.5 rounded-full"><div id="carb-bar" class="bg-yellow-500 h-full transition-all" style="width: 0%"></div></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Formulario Rápido -->
+                    <section class="card p-6 flex flex-col justify-between">
+                        <div class="grid grid-cols-1 gap-4">
+                            <input type="text" id="food-name" placeholder="¿Qué comiste? (Ej: Pasta)" 
+                                   class="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:border-green-500 outline-none text-xs font-bold text-white transition-all">
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="number" id="calories" placeholder="Kcal" class="bg-slate-900 border border-slate-800 p-3 rounded-lg text-xs font-bold outline-none">
+                                <input type="number" id="protein" placeholder="Prot" class="bg-slate-900 border border-slate-800 p-3 rounded-lg text-xs font-bold outline-none">
+                                <input type="number" id="carbs" placeholder="CHO" class="bg-slate-900 border border-slate-800 p-3 rounded-lg text-xs font-bold outline-none">
+                            </div>
+                            <button onclick="addEntry()" class="w-full football-gradient py-3.5 rounded-xl font-black text-[10px] uppercase italic tracking-widest hover:brightness-110 active:scale-95 transition-all">
+                                Registrar Ingesta
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Historial de Rendimiento -->
+                <section class="card p-8 flex flex-col min-h-[450px]">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-xl font-black font-sync italic uppercase text-white">MATCH<span class="text-green-500 italic">LOG</span></h2>
+                        <div class="flex bg-slate-900 p-1 rounded-lg border border-slate-800">
+                            <button onclick="setFilter('today')" id="btn-today" class="px-5 py-2 rounded-md text-[9px] font-black uppercase transition-all bg-green-500 text-black">Hoy</button>
+                            <button onclick="setFilter('all')" id="btn-all" class="px-5 py-2 rounded-md text-[9px] font-black uppercase transition-all text-slate-500">Total</button>
+                        </div>
+                    </div>
+
+                    <div id="entries-list" class="space-y-3 overflow-y-auto max-h-[350px] pr-2 custom-scrollbar">
+                        <!-- Items dinámicos -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración Base
+        const footyLibrary = {
+            "pasta": { c: 350, p: 12, ch: 70 },
+            "pechuga": { c: 165, p: 31, ch: 0 },
+            "arroz": { c: 130, p: 3, ch: 28 },
+            "platano": { c: 90, p: 1, ch: 23 },
+            "batido": { c: 250, p: 25, ch: 15 },
+            "huevo": { c: 150, p: 13, ch: 1 }
+        };
+
+        let state = {
+            entries: JSON.parse(localStorage.getItem('fb_entries_v3')) || [],
+            mood: localStorage.getItem('fb_mood') || 'happy',
+            social: localStorage.getItem('fb_social') || 'team',
+            minutes: parseInt(localStorage.getItem('fb_minutes')) || 0,
+            water: parseFloat(localStorage.getItem('fb_water')) || 0,
+            filter: 'today'
+        };
+
+        const socialTips = {
+            solo: "Entrenar solo requiere autodisciplina. Enfócate en la técnica individual.",
+            team: "La sinergia con tus compañeros mejora la táctica. ¡Comunícate en el campo!",
+            friends: "Jugar por diversión reduce el estrés y mejora la creatividad motriz.",
+            family: "El descanso de calidad con tus seres queridos acelera la recuperación mental."
+        };
+
+        window.onload = () => {
+            document.getElementById('training-slider').value = state.minutes;
+            document.getElementById('social-context').value = state.social;
+            setMood(state.mood);
+            refreshUI();
+        };
+
+        function setMood(m) {
+            state.mood = m;
+            localStorage.setItem('fb_mood', m);
+            document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('mood-' + m).classList.add('active');
+            refreshUI();
+        }
+
+        function updateSocial() {
+            state.social = document.getElementById('social-context').value;
+            localStorage.setItem('fb_social', state.social);
+            document.getElementById('social-tip').innerText = `"${socialTips[state.social]}"`;
+            refreshUI();
+        }
+
+        function updateTrainingLoad() {
+            state.minutes = parseInt(document.getElementById('training-slider').value);
+            document.getElementById('training-display').innerText = state.minutes + " MIN";
+            localStorage.setItem('fb_minutes', state.minutes);
+            refreshUI();
+        }
+
+        function addWater(val) {
+            state.water += val;
+            if (state.water > 8) state.water = 0;
+            localStorage.setItem('fb_water', state.water);
+            refreshUI();
+        }
+
+        function addEntry() {
+            const name = document.getElementById('food-name').value;
+            if (!name) return;
+
+            const entry = {
+                id: Date.now(),
+                name,
+                c: parseInt(document.getElementById('calories').value) || footyLibrary[name.toLowerCase()]?.c || 0,
+                p: parseInt(document.getElementById('protein').value) || footyLibrary[name.toLowerCase()]?.p || 0,
+                ch: parseInt(document.getElementById('carbs').value) || footyLibrary[name.toLowerCase()]?.ch || 0,
+                date: new Date().toISOString()
+            };
+
+            state.entries.push(entry);
+            document.getElementById('food-name').value = "";
+            document.getElementById('calories').value = "";
+            document.getElementById('protein').value = "";
+            document.getElementById('carbs').value = "";
+            save();
+            refreshUI();
+        }
+
+        function deleteEntry(id) {
+            state.entries = state.entries.filter(e => e.id !== id);
+            save();
+            refreshUI();
+        }
+
+        function setFilter(f) {
+            state.filter = f;
+            refreshUI();
+        }
+
+        function save() {
+            localStorage.setItem('fb_entries_v3', JSON.stringify(state.entries));
+        }
+
+        function refreshUI() {
+            const today = new Date().toLocaleDateString();
+            const todayEntries = state.entries.filter(e => new Date(e.date).toLocaleDateString() === today);
+            
+            // Metas dinámicas por entrenamiento
+            const baseKcal = 2800;
+            const dynamicKcal = baseKcal + (state.minutes * 7);
+            const dynamicCHO = 400 + (state.minutes * 1.5);
+            
+            const totals = todayEntries.reduce((acc, curr) => ({
+                c: acc.c + curr.c, p: acc.p + curr.p, ch: acc.ch + curr.ch
+            }), {c:0, p:0, ch:0});
+
+            // Actualizar textos y barras
+            document.getElementById('current-kcal').innerText = totals.c;
+            document.getElementById('goal-kcal').innerText = Math.round(dynamicKcal);
+            document.getElementById('kcal-bar').style.width = Math.min((totals.c / dynamicKcal) * 100, 100) + '%';
+            
+            document.getElementById('prot-text').innerText = `${totals.p}/150g`;
+            document.getElementById('prot-bar').style.width = Math.min((totals.p / 150) * 100, 100) + '%';
+            
+            document.getElementById('carb-text').innerText = `${totals.ch}/${Math.round(dynamicCHO)}g`;
+            document.getElementById('carb-bar').style.width = Math.min((totals.ch / dynamicCHO) * 100, 100) + '%';
+            
+            document.getElementById('water-count').innerText = state.water.toFixed(1) + 'L';
+            document.getElementById('training-display').innerText = state.minutes + " MIN";
+
+            // Readiness Score (Algoritmo: Nutrición 50% + Mood 30% + Social 20%)
+            let moodVal = state.mood === 'focused' ? 100 : state.mood === 'happy' ? 90 : state.mood === 'tired' ? 50 : 30;
+            let socialVal = state.social === 'team' ? 100 : state.social === 'friends' ? 90 : 70;
+            let nutVal = Math.min((totals.c / dynamicKcal) * 100, 100);
+            
+            let readiness = Math.round((nutVal * 0.5) + (moodVal * 0.3) + (socialVal * 0.2));
+            document.getElementById('readiness-pct').innerText = readiness + "%";
+
+            // Status Badge
+            const status = document.getElementById('daily-status');
+            const quote = document.getElementById('motivational-quote');
+            if (readiness < 50) {
+                status.innerText = "RECUPERACIÓN REQUERIDA";
+                status.className = "status-badge px-12 py-5 font-black text-sm italic bg-red-600 text-white flex items-center";
+                quote.innerText = "Prioriza el descanso y la hidratación ahora.";
+            } else if (readiness < 85) {
+                status.innerText = "APTO PARA ENTRENAR";
+                status.className = "status-badge px-12 py-5 font-black text-sm italic bg-blue-600 text-white flex items-center";
+                quote.innerText = "Buen nivel. Enfócate en la intensidad.";
+            } else {
+                status.innerText = "MODO PARTIDO: ELITE";
+                status.className = "status-badge px-12 py-5 font-black text-sm italic bg-green-600 text-black flex items-center shadow-lg shadow-green-500/20";
+                quote.innerText = "Estado óptimo. Sal a ganar hoy.";
+            }
+
+            renderList();
+        }
+
+        function renderList() {
+            const list = document.getElementById('entries-list');
+            const filtered = state.filter === 'today' 
+                ? state.entries.filter(e => new Date(e.date).toLocaleDateString() === new Date().toLocaleDateString())
+                : state.entries;
+            
+            filtered.sort((a,b) => b.id - a.id);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="py-20 text-center text-slate-700 text-[10px] font-black uppercase tracking-[0.4em]">Sin registros</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(e => `
+                <div class="flex items-center justify-between p-4 bg-slate-900/40 border border-slate-800 rounded-xl group hover:border-slate-700 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                        <div>
+                            <p class="text-[10px] font-black text-white uppercase tracking-tighter">${e.name}</p>
+                            <p class="text-[8px] font-bold text-slate-600 uppercase italic">${new Date(e.date).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="text-right">
+                            <p class="text-xs font-black text-white">${e.c} <span class="text-[7px] text-slate-500">Kcal</span></p>
+                            <p class="text-[7px] font-bold text-slate-600 uppercase">PROT: ${e.p}g | CHO: ${e.ch}g</p>
+                        </div>
+                        <button onclick="deleteEntry(${e.id})" class="opacity-0 group-hover:opacity-100 text-slate-700 hover:text-red-500 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
